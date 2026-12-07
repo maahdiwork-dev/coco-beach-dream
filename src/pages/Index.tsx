@@ -27,6 +27,7 @@ import HeroVideoUploader from "@/components/admin/HeroVideoUploader";
 import AboutEditor from "@/components/admin/AboutEditor";
 import MenuJourEditor from "@/components/admin/MenuJourEditor";
 import { useContent } from "@/hooks/useContent";
+import LoadingSplash from "@/components/LoadingSplash";
 
 const HERO_KEYS = ["hero_title_fr", "hero_title_ar", "hero_sub_fr", "hero_sub_ar"];
 const WHATSAPP_KEYS = ["whatsapp_number", "warning_fr", "warning_ar"];
@@ -113,13 +114,27 @@ function IndexInner({ lang }: { lang: Lang }) {
   );
 }
 
+// How long to wait for the live content before falling back to the built-in text.
+const CONTENT_TIMEOUT_MS = 5000;
+
 const Index = () => {
   const [lang, setLang] = useState<Lang>("fr");
+  const { data, isError } = useContent();
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setTimedOut(true), CONTENT_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Hold the page until the real content arrives; the built-in text only shows
+  // if the database fails or is too slow.
+  if (!data && !isError && !timedOut) return <LoadingSplash />;
 
   return (
     <EditModeProvider>
