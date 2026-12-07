@@ -34,3 +34,6 @@ __pycache__/
 
 # API subdirectory artifacts (Vercel build leftovers — not tracked)
 api/package-lock.json
+.env*
+
+.vercel-old-team-backup

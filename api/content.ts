@@ -62,9 +62,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       site_text[row.key] = row.value;
     }
 
+    // ?ping=1 is the daily keep-alive cron: never cache it, so every call reaches
+    // the database and the free-tier Supabase project is not paused for inactivity.
+    const isPing = req.query.ping !== undefined;
     res.setHeader(
       "Cache-Control",
-      "public, max-age=60, s-maxage=300, stale-while-revalidate=86400"
+      isPing ? "no-store" : "public, max-age=60, s-maxage=300, stale-while-revalidate=86400"
     );
 
     return res.status(200).json({
